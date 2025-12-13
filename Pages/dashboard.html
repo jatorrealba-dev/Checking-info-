@@ -26,21 +26,9 @@
                     <li><a href="#"><i class="fas fa-crown"></i> Planes</a></li>
                     <li><a href="#"><i class="fas fa-phone-alt"></i> Contacto</a></li>
                 </ul>
-                <div class="auth-buttons">
-                    <button id="newSearchBtn" class="btn btn-primary">
-                        <i class="fas fa-search"></i> Nueva Consulta
-                    </button>
-                    <div class="user-dropdown">
-                        <button id="userMenuBtn" class="btn btn-login">
-                            <i class="fas fa-user-circle"></i> Mi Cuenta
-                        </button>
-                        <div id="userDropdown" class="dropdown-menu" style="display: none;">
-                            <a href="#" data-action="profile"><i class="fas fa-user"></i> Mi Perfil</a>
-                            <a href="#" data-action="settings"><i class="fas fa-cog"></i> Configuración</a>
-                            <div class="dropdown-divider"></div>
-                            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
-                        </div>
-                    </div>
+                <div id="auth-buttons" class="auth-buttons">
+                    <a href="login.html" class="btn btn-login">Iniciar Sesión</a>
+                    <a href="register.html" class="btn btn-primary">Registrarse</a>
                 </div>
             </nav>
         </div>
@@ -52,9 +40,9 @@
                 <div class="user-profile">
                     <div class="user-avatar" id="userAvatar">JD</div>
                     <div class="user-info">
-                        <h3 id="userName">Juan Pérez</h3>
+                        <h3 id="userGreeting">Hola, Juan</h3> 
                         <p id="userEmail">juan@ejemplo.com</p>
-                        <p><span id="userPlan" class="status-badge status-completed">Plan Gratuito</span></p>
+                        <p><span id="planType" class="status-badge status-completed"></span></p>
                     </div>
                 </div>
             </div>
@@ -103,7 +91,7 @@
             <div class="dashboard-header">
                 <div>
                     <h1 class="page-title" id="pageTitle">Resumen del Panel</h1>
-                    <p class="page-subtitle" id="pageSubtitle">Bienvenido de nuevo, aquí está tu actividad reciente</p>
+                    <p class="page-subtitle">Último acceso: <strong id="lastLogin">Cargando...</strong></p>
                 </div>
                 <button class="btn btn-primary" id="quickSearchBtn">
                     <i class="fas fa-bolt"></i> Consulta Rápida
@@ -140,7 +128,7 @@
                         </div>
                         <span class="stat-change negative" id="creditsChange">-0</span>
                     </div>
-                    <div class="stat-value" id="availableCredits">0</div>
+                    <div class="stat-value" id="creditsCount">0</div> 
                     <div class="stat-label">Créditos Disponibles</div>
                 </div>
                 
@@ -158,10 +146,13 @@
 
             <div class="credits-card">
                 <div class="credits-info">
-                    <h3>Créditos Disponibles</h3>
+                    <h3>Gestión de Créditos</h3>
                     <p>Cada consulta utiliza 1 crédito. Recarga ahora para continuar.</p>
                 </div>
-                <div class="credits-amount" id="mainCreditsDisplay">0</div>
+                <div class="credits-amount" id="mainCreditsDisplay">
+                    <span id="availableCredits">0</span> 
+                </div>
+                <button class="btn btn-secondary" id="buyCreditsBtn"><i class="fas fa-plus-circle"></i> Comprar Créditos</button>
             </div>
 
             <div class="section-title">
@@ -181,56 +172,13 @@
                         </tr>
                     </thead>
                     <tbody id="historyTableBody">
-                        <tr>
-                            <td colspan="5" style="text-align: center; padding: 40px; color: #64748b;">
-                                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 15px; display: block; color: #2563eb;"></i>
-                                <p>Cargando historial...</p>
-                            </td>
-                        </tr>
-                    </tbody>
+                        </tbody>
                 </table>
-            </div>
-
-            <div class="section-title" style="margin-top: 50px;">
-                <h2>Reportes Guardados</h2>
-                <a href="#" id="viewAllReports">Ver todos →</a>
-            </div>
-            
-            <div class="quick-stats" style="margin-top: 0;">
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon blue">
-                            <i class="fas fa-save"></i>
-                        </div>
-                    </div>
-                    <div class="stat-value" id="savedReports">0</div>
-                    <div class="stat-label">Reportes Guardados</div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon green">
-                            <i class="fas fa-share-alt"></i>
-                        </div>
-                    </div>
-                    <div class="stat-value" id="sharedReports">0</div>
-                    <div class="stat-label">Reportes Compartidos</div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-header">
-                        <div class="stat-icon purple">
-                            <i class="fas fa-print"></i>
-                        </div>
-                    </div>
-                    <div class="stat-value" id="printedReports">0</div>
-                    <div class="stat-label">Veces Impreso</div>
-                </div>
             </div>
         </main>
     </div>
 
-    <div class="modal-overlay" id="searchModal">
+    <div class="modal-overlay" id="searchModal" style="display:none;">
         <div class="modal">
             <div class="modal-header">
                 <h3><i class="fas fa-search"></i> Nueva Consulta</h3>
@@ -322,6 +270,6 @@
     </footer>
 
     <script src="../assets/js/app.js"></script>
-    <script src="../assets/js/dashboard.js"></script>
+    <script src="../assets/js/auth.js"></script> <script src="../assets/js/dashboard.js"></script>
 </body>
 </html>
