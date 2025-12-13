@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checking-info | Verificación Profesional</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Encabezado Principal -->
+    <header class="main-header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i class="fas fa-search-check"></i>
+                    <span class="logo-text">Checking-<strong>info</strong></span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#"><i class="fas fa-home"></i> Inicio</a></li>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Cómo funciona</a></li>
+                    <li><a href="#"><i class="fas fa-crown"></i> Planes</a></li>
+                    <li><a href="#"><i class="fas fa-phone-alt"></i> Contacto</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="#" class="btn btn-login">Iniciar Sesión</a>
+                    <a href="#" class="btn btn-primary">Registrarse</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Sección Hero / Principal -->
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 class="hero-title">Verificación <span class="highlight">Profesional</span> de Motorizados</h1>
+                    <p class="hero-subtitle">Obtén un informe completo, confiable y en tiempo récord ingresando el <strong>NUM (Número Único del Motorizado)</strong>. Tecnología avanzada al servicio de tu seguridad.</p>
+                    
+                    <!-- Tarjeta de Búsqueda -->
+                    <div class="search-card">
+                        <h2><i class="fas fa-search"></i> Consultar Historial</h2>
+                        <p class="search-description">Ingresa el NUM de 17 caracteres para generar el reporte.</p>
+                        
+                        <form id="searchForm">
+                            <div class="input-group">
+                                <div class="input-icon">
+                                    <i class="fas fa-car"></i>
+                                </div>
+                                <input 
+                                    type="text" 
+                                    id="numInput" 
+                                    placeholder="Ej: 1HGCM82633A004352" 
+                                    maxlength="17"
+                                    pattern="[A-HJ-NPR-Z0-9]{17}"
+                                    title="Debe contener exactamente 17 caracteres (letras mayúsculas y números). Las letras I, O, Q no son válidas."
+                                    required>
+                                <div class="input-hint">
+                                    17 caracteres <span id="charCount">0</span>/17
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-large btn-block" id="searchButton">
+                                <i class="fas fa-file-alt"></i> Generar Informe Completo
+                            </button>
+                        </form>
+                        
+                        <div class="search-note">
+                            <i class="fas fa-shield-alt"></i> Tu consulta es 100% confidencial y segura.
+                        </div>
+                    </div>
+
+                    <!-- Indicadores de Confianza -->
+                    <div class="trust-indicators">
+                        <div class="trust-item">
+                            <div class="trust-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="trust-text">
+                                <strong>+2.5 millones</strong> de registros
+                            </div>
+                        </div>
+                        <div class="trust-item">
+                            <div class="trust-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="trust-text">
+                                Resultados en <strong>< 3 segundos</strong>
+                            </div>
+                        </div>
+                        <div class="trust-item">
+                            <div class="trust-icon">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="trust-text">
+                                <strong>98% de satisfacción</strong> reportada
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Características -->
+        <section class="features">
+            <div class="container">
+                <h2 class="section-title">¿Qué incluye nuestro <span class="highlight">informe detallado</span>?</h2>
+                <p class="section-subtitle">La información más relevante para una decisión informada.</p>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon accident">
+                            <i class="fas fa-car-crash"></i>
+                        </div>
+                        <h3>Historial de Eventos</h3>
+                        <p>Registro completo de incidentes reportados a aseguradoras y autoridades.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon service">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <h3>Mantenimiento Registrado</h3>
+                        <p>Servicios y reparaciones documentadas en talleres certificados.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon legal">
+                            <i class="fas fa-gavel"></i>
+                        </div>
+                        <h3>Estado Legal</h3>
+                        <p>Verificación de gravámenes, embargos y titularidad del vehículo.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon recall">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3>Alertas de Fabricante</h3>
+                        <p>Llamados a revisión (recalls) activos para el modelo y año específico.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <i class="fas fa-search-check"></i>
+                        <span class="logo-text">Checking-<strong>info</strong></span>
+                    </div>
+                    <p class="footer-tagline">Información verificada, decisiones seguras.</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Servicio</h4>
+                        <ul>
+                            <li><a href="#">Consultar NUM</a></li>
+                            <li><a href="#">Ejemplo de informe</a></li>
+                            <li><a href="#">Precios y planes</a></li>
+                            <li><a href="#">API para empresas</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Legal</h4>
+                        <ul>
+                            <li><a href="#">Términos de servicio</a></li>
+                            <li><a href="#">Política de privacidad</a></li>
+                            <li><a href="#">Aviso legal</a></li>
+                            <li><a href="#">Limitación de responsabilidad</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Contacto</h4>
+                        <ul>
+                            <li><a href="#"><i class="fas fa-headset"></i> Soporte</a></li>
+                            <li><a href="#"><i class="fas fa-envelope"></i> contacto@checking-info.com</a></li>
+                            <li><a href="#"><i class="fas fa-phone"></i> +1 (800) 123-4567</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; <span id="currentYear"></span> Checking-info. Todos los derechos reservados. La información se provee "tal cual" y puede tener limitaciones.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
