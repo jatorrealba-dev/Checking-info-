@@ -1,6 +1,5 @@
 // ==========================================================================
 // auth.js - Sistema Centralizado de Autenticación para Checking-info
-// (Debe ser importado en todas las páginas)
 // ==========================================================================
 
 // Constantes de la aplicación
@@ -248,27 +247,39 @@ class AuthService {
         }
     }
     
-    // --- NUEVOS MÉTODOS DE FICHA VEHICULAR ---
+    // --- MÉTODOS DE FICHA VEHICULAR (CONSULTA Y GESTIÓN) ---
 
-    // Simula una consulta VIN/NUM y devuelve datos simulados.
+    // Simula una consulta VIN/NUM y devuelve datos simulados para el Dashboard.
     simulateVinSearch(vin) {
-        // En una aplicación real, aquí se llamaría a la API externa.
+        // En una aplicación real, se buscaría en la base de datos de Checking-info o una API externa.
         
-        // Datos simulados para cualquier VIN de 17 caracteres
-        const mockData = {
-            vin: vin,
-            marca: 'Toyota',
-            modelo: 'Corolla',
-            anio: 2018,
-            placa: 'ABC-123',
-            color: 'Gris Plata',
-            kilometraje: 75200,
-            tipo_combustible: 'Gasolina',
-            propietarios_previos: 2,
-            incidentes: Math.random() < 0.3 ? 'Ninguno' : 'Reporte de siniestro menor',
-            multas_pendientes: Math.random() < 0.1 ? 'Sí' : 'No',
-            fecha_consulta: new Date().toLocaleDateString('es-ES')
-        };
+        // Simulación: Intentar cargar datos de la base de datos simulada
+        let mockData = this.simulateLoadVehicleData(vin);
+        
+        if (!mockData) {
+            // Si el vehículo NO existe en nuestra "base", usamos datos por defecto para la simulación
+            mockData = {
+                vin: vin,
+                marca: 'No registrado',
+                modelo: 'No registrado',
+                anio: 'N/A',
+                placa: 'PENDIENTE',
+                color: 'N/A',
+                kilometraje: 0,
+                tipo_combustible: 'N/A',
+                propietarios_previos: 0,
+                incidentes: 'Sin datos de incidentes (FICHA NUEVA)',
+                multas_pendientes: 'Desconocido',
+                fecha_consulta: new Date().toLocaleDateString('es-ES')
+            };
+            
+            // Para que la simulación de consulta sea más realista, si es un VIN no registrado, 
+            // simular que la consulta no devuelve datos completos o cobra menos.
+        } else {
+            // Actualizar la fecha de consulta para el historial
+            mockData.fecha_consulta = new Date().toLocaleDateString('es-ES');
+        }
+
 
         // 1. Obtener la sesión activa
         let userData = this.getUserData();
@@ -289,7 +300,6 @@ class AuthService {
             result: mockData.incidentes // o un resumen del resultado
         });
 
-        // Limitamos el historial a las últimas 10 consultas para no saturar localStorage
         userData.history = userData.history.slice(0, 10);
         
         // 3. Guardar la ficha simulada temporalmente en la sesión
@@ -305,6 +315,44 @@ class AuthService {
     getLastReport() {
         const userData = this.getUserData();
         return userData ? userData.lastReport : null;
+    }
+
+    // Simula la carga de datos de un vehículo desde la base de datos (localStorage)
+    simulateLoadVehicleData(vin) {
+        const allVehicles = JSON.parse(localStorage.getItem('checkingInfoVehicles') || '[]');
+        const vehicle = allVehicles.find(v => v.vin === vin);
+        
+        // Si no existe, devuelve null para crear una nueva ficha
+        return vehicle || null;
+    }
+    
+    // Simula el guardado/actualización de datos de un vehículo en la base de datos
+    saveVehicleData(data) {
+        let allVehicles = JSON.parse(localStorage.getItem('checkingInfoVehicles') || '[]');
+        const existingIndex = allVehicles.findIndex(v => v.vin === data.vin);
+        
+        // Asegurarse de que los valores numéricos se guarden como números
+        data.anio = parseInt(data.anio);
+        data.kilometraje = parseInt(data.kilometraje);
+
+        if (existingIndex !== -1) {
+            // Actualizar vehículo existente
+            allVehicles[existingIndex] = { 
+                ...allVehicles[existingIndex], 
+                ...data,
+                lastUpdate: new Date().toISOString()
+            };
+        } else {
+            // Añadir nuevo vehículo
+            allVehicles.push({
+                ...data,
+                creationDate: new Date().toISOString(),
+                lastUpdate: new Date().toISOString()
+            });
+        }
+        
+        localStorage.setItem('checkingInfoVehicles', JSON.stringify(allVehicles));
+        return { success: true };
     }
     
     // --- MÉTODOS AUXILIARES ---
@@ -399,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function() {
     } 
     
     // Si estamos en dashboard/profile y NO estamos autenticados, redirigir al login
-    if (!isAuthenticated && (currentPage.includes('dashboard.html') || currentPage.includes('profile.html'))) {
+    if (!isAuthenticated && (currentPage.includes('dashboard.html') || currentPage.includes('profile.html') || currentPage.includes('upload.html'))) {
         window.location.href = baseUrl + '/pages/login.html';
         return;
     }
