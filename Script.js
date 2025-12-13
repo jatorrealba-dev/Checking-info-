@@ -1,9 +1,11 @@
 // ==========================================================================
-// JavaScript para Checking-info - Lógica de Interacción
+// JavaScript para Checking-info - Lógica de Búsqueda de NUM
+// Versión corregida y optimizada
 // ==========================================================================
 
 // Esperar a que el DOM esté completamente cargado
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔍 Checking-info - Script de búsqueda cargado');
     
     // Referencias a los elementos principales del DOM
     const numInput = document.getElementById('numInput');
@@ -11,79 +13,152 @@ document.addEventListener('DOMContentLoaded', function() {
     const charCount = document.getElementById('charCount');
     const searchButton = document.getElementById('searchButton');
     
+    // Verificar que los elementos existan (para evitar errores)
+    if (!numInput || !searchForm || !charCount || !searchButton) {
+        console.warn('Algunos elementos de búsqueda no se encontraron');
+        return;
+    }
+    
     // ============================================
     // 1. CONTADOR DE CARACTERES EN TIEMPO REAL
     // ============================================
-    if (numInput) {
-        // Actualizar contador al cargar la página
-        charCount.textContent = numInput.value.length;
+    
+    // Actualizar contador al cargar la página
+    charCount.textContent = numInput.value.length;
+    
+    // Escuchar cada tecla presionada en el campo NUM
+    numInput.addEventListener('input', function() {
+        const currentLength = this.value.length;
+        charCount.textContent = currentLength;
         
-        // Escuchar cada tecla presionada en el campo NUM
-        numInput.addEventListener('input', function() {
-            const currentLength = this.value.length;
-            charCount.textContent = currentLength;
-            
-            // Cambiar color del contador según la longitud
-            if (currentLength === 17) {
-                charCount.style.color = '#10b981'; // Verde
-            } else if (currentLength > 17) {
-                charCount.style.color = '#ef4444'; // Rojo
-            } else {
-                charCount.style.color = '#2563eb'; // Azul principal
-            }
-            
-            // Convertir automáticamente a mayúsculas y eliminar espacios
-            this.value = this.value.toUpperCase().replace(/\s/g, '');
-        });
-    }
+        // Cambiar color del contador según la longitud
+        if (currentLength === 17) {
+            charCount.style.color = '#10b981'; // Verde
+        } else if (currentLength > 17) {
+            charCount.style.color = '#ef4444'; // Rojo
+        } else {
+            charCount.style.color = '#2563eb'; // Azul principal
+        }
+        
+        // Convertir automáticamente a mayúsculas y eliminar espacios
+        this.value = this.value.toUpperCase().replace(/\s/g, '');
+    });
     
     // ============================================
     // 2. VALIDACIÓN DEL FORMULARIO DE BÚSQUEDA
     // ============================================
-    if (searchForm) {
-        searchForm.addEventListener('submit', function(event) {
-            // Prevenir el envío tradicional del formulario
-            event.preventDefault();
+    
+    searchForm.addEventListener('submit', function(event) {
+        // Prevenir el envío tradicional del formulario
+        event.preventDefault();
+        
+        // Obtener y limpiar el valor del NUM
+        const numValue = numInput.value.trim();
+        
+        // Validación básica: campo vacío
+        if (!numValue) {
+            showNotification('Por favor, ingresa un NUM para consultar.', 'error');
+            numInput.focus();
+            return;
+        }
+        
+        // Validación de longitud (debe tener 17 caracteres)
+        if (numValue.length !== 17) {
+            showNotification('El NUM debe tener exactamente 17 caracteres.', 'error');
+            numInput.focus();
+            return;
+        }
+        
+        // Validación de caracteres permitidos
+        // Un NUM válido contiene letras A-Z (excepto I, O, Q) y números 0-9
+        const validNumPattern = /^[A-HJ-NPR-Z0-9]{17}$/;
+        if (!validNumPattern.test(numValue)) {
+            showNotification(
+                'Formato de NUM inválido. Asegúrate de no usar las letras I, O o Q.', 
+                'error'
+            );
+            numInput.focus();
+            return;
+        }
+        
+        // Verificar si el usuario está logueado para el sistema de créditos
+        checkUserCreditsAndSearch(numValue);
+    });
+    
+    // ============================================
+    // 3. VERIFICAR CRÉDITOS Y REALIZAR BÚSQUEDA
+    // ============================================
+    
+    function checkUserCreditsAndSearch(num) {
+        // Obtener usuario actual
+        const userData = localStorage.getItem('checkingInfoUser');
+        const currentUser = userData ? JSON.parse(userData) : null;
+        
+        // Si no hay usuario logueado, mostrar advertencia pero permitir búsqueda demo
+        if (!currentUser || !currentUser.isLoggedIn) {
+            const confirmDemo = confirm(
+                '⚠️  Estás en modo demostración\n\n' +
+                'Para guardar tu historial y usar créditos, por favor regístrate.\n\n' +
+                '¿Continuar con búsqueda de demostración?'
+            );
             
-            // Obtener y limpiar el valor del NUM
-            const numValue = numInput.value.trim();
+            if (confirmDemo) {
+                performSearch(num, true); // Modo demo
+            }
+            return;
+        }
+        
+        // Usuario logueado: verificar créditos
+        if (currentUser.credits <= 0) {
+            showNotification(
+                'No tienes créditos suficientes. Por favor, adquiere más créditos para continuar.',
+                'error'
+            );
             
-            // Validación básica: campo vacío
-            if (!numValue) {
-                showNotification('Por favor, ingresa un NUM para consultar.', 'error');
-                numInput.focus();
-                return;
+            // Opcional: redirigir a dashboard o página de compra
+            setTimeout(() => {
+                if (confirm('¿Te gustaría ver tu panel para gestionar créditos?')) {
+                    window.location.href = 'dashboard.html';
+                }
+            }, 1500);
+            
+            return;
+        }
+        
+        // Confirmar uso de crédito
+        const confirmSearch = confirm(
+            `Esta consulta consumirá 1 crédito.\n\n` +
+            `Créditos disponibles: ${currentUser.credits}\n` +
+            `Créditos restantes después: ${currentUser.credits - 1}\n\n` +
+            `¿Continuar con la consulta del NUM: ${num}?`
+        );
+        
+        if (confirmSearch) {
+            // Actualizar créditos del usuario
+            currentUser.credits--;
+            
+            // Guardar en localStorage
+            localStorage.setItem('checkingInfoUser', JSON.stringify(currentUser));
+            
+            // Actualizar en la "base de datos" de usuarios
+            const allUsers = JSON.parse(localStorage.getItem('checkingInfoUsers') || '[]');
+            const userIndex = allUsers.findIndex(u => u.email === currentUser.email);
+            
+            if (userIndex !== -1) {
+                allUsers[userIndex].credits = currentUser.credits;
+                localStorage.setItem('checkingInfoUsers', JSON.stringify(allUsers));
             }
             
-            // Validación de longitud (debe tener 17 caracteres)
-            if (numValue.length !== 17) {
-                showNotification('El NUM debe tener exactamente 17 caracteres.', 'error');
-                numInput.focus();
-                return;
-            }
-            
-            // Validación de caracteres permitidos
-            // Un NUM válido contiene letras A-Z (excepto I, O, Q) y números 0-9
-            const validNumPattern = /^[A-HJ-NPR-Z0-9]{17}$/;
-            if (!validNumPattern.test(numValue)) {
-                showNotification(
-                    'Formato de NUM inválido. Asegúrate de no usar las letras I, O o Q.', 
-                    'error'
-                );
-                numInput.focus();
-                return;
-            }
-            
-            // Si pasa todas las validaciones, proceder con la "consulta"
-            performSearch(numValue);
-        });
+            // Realizar búsqueda
+            performSearch(num, false, currentUser);
+        }
     }
     
     // ============================================
-    // 3. SIMULACIÓN DE BÚSQUEDA/ CONSULTA
+    // 4. REALIZAR LA BÚSQUEDA/CONSULTA
     // ============================================
-    function performSearch(num) {
-        console.log(`[DEBUG] Iniciando consulta para el NUM: ${num}`);
+    function performSearch(num, isDemo = false, user = null) {
+        console.log(`[BÚSQUEDA] Iniciando para NUM: ${num} | Demo: ${isDemo}`);
         
         // Cambiar el estado del botón a "buscando..."
         const originalButtonText = searchButton.innerHTML;
@@ -92,20 +167,25 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Simular un retardo de red/procesamiento (2 segundos)
         setTimeout(function() {
-            
             // Restaurar el botón
             searchButton.innerHTML = originalButtonText;
             searchButton.disabled = false;
             
-            // Generar un resultado simulado aleatorio (para la demo)
+            // Generar un resultado simulado aleatorio
             const mockReport = generateMockReport(num);
             
             // Mostrar el resultado en pantalla
-            displaySearchResult(mockReport);
+            displaySearchResult(mockReport, isDemo);
+            
+            // Guardar en historial si hay usuario logueado
+            if (user && !isDemo) {
+                saveToUserHistory(num, mockReport, user);
+            }
             
             // Mostrar notificación de éxito
+            const demoText = isDemo ? ' (Modo demostración)' : '';
             showNotification(
-                `Informe generado exitosamente para el NUM: <strong>${num}</strong>.`, 
+                `Informe generado exitosamente para el NUM: <strong>${num}</strong>${demoText}.`, 
                 'success'
             );
             
@@ -113,14 +193,61 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // ============================================
-    // 4. GENERAR UN INFORME DE DEMOSTRACIÓN (MOCK)
+    // 5. GUARDAR EN HISTORIAL DEL USUARIO
+    // ============================================
+    function saveToUserHistory(num, report, user) {
+        try {
+            const allUsers = JSON.parse(localStorage.getItem('checkingInfoUsers') || '[]');
+            const userIndex = allUsers.findIndex(u => u.email === user.email);
+            
+            if (userIndex !== -1) {
+                // Crear registro de búsqueda
+                const searchRecord = {
+                    id: 'search_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                    num: num,
+                    date: new Date().toISOString(),
+                    status: 'completed',
+                    result: report.summary,
+                    details: report,
+                    creditsUsed: 1
+                };
+                
+                // Inicializar array si no existe
+                if (!allUsers[userIndex].searchHistory) {
+                    allUsers[userIndex].searchHistory = [];
+                }
+                
+                // Agregar al historial (máximo 100 registros)
+                allUsers[userIndex].searchHistory.unshift(searchRecord);
+                if (allUsers[userIndex].searchHistory.length > 100) {
+                    allUsers[userIndex].searchHistory = allUsers[userIndex].searchHistory.slice(0, 100);
+                }
+                
+                // Guardar
+                localStorage.setItem('checkingInfoUsers', JSON.stringify(allUsers));
+                
+                console.log('Búsqueda guardada en historial del usuario:', searchRecord.id);
+            }
+        } catch (error) {
+            console.error('Error guardando en historial:', error);
+        }
+    }
+    
+    // ============================================
+    // 6. GENERAR UN INFORME DE DEMOSTRACIÓN (MOCK)
     // ============================================
     function generateMockReport(num) {
         // Datos de ejemplo para simular un informe real
         const brands = ['Toyota', 'Ford', 'Chevrolet', 'Honda', 'Volkswagen', 'Nissan', 'Hyundai', 'Kia'];
         const models = ['Corolla', 'F-150', 'Silverado', 'Civic', 'Golf', 'Sentra', 'Elantra', 'Sportage'];
         const years = [2018, 2019, 2020, 2021, 2022];
-        const statuses = ['Limpo', 'Con eventos menores', 'Con historial de daños', 'Robado reportado'];
+        const statuses = [
+            'Vehículo en óptimas condiciones',
+            'Historial limpio, sin incidentes reportados', 
+            'Algunos registros de mantenimiento pendientes',
+            'Un incidente menor reportado en 2022',
+            'Vehículo importado, documentación completa'
+        ];
         const locations = ['Caracas, VE', 'Bogotá, CO', 'Ciudad de Panamá, PA', 'Medellín, CO', 'Lima, PE'];
         
         // Seleccionar valores aleatorios
@@ -130,6 +257,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
         const randomLocation = locations[Math.floor(Math.random() * locations.length)];
         
+        // Determinar si tiene accidentes o recalls basado en probabilidad
+        const hasAccidents = Math.random() > 0.6;
+        const hasRecalls = Math.random() > 0.7;
+        const isCleanTitle = Math.random() > 0.3;
+        
         // Construir y devolver el objeto de informe
         return {
             num: num,
@@ -137,20 +269,34 @@ document.addEventListener('DOMContentLoaded', function() {
             model: randomModel,
             year: randomYear,
             status: randomStatus,
+            location: randomLocation,
+            hasAccidents: hasAccidents,
+            hasRecalls: hasRecalls,
+            isCleanTitle: isCleanTitle,
             firstRegistration: `${Math.floor(Math.random() * 28) + 1}/0${Math.floor(Math.random() * 9) + 1}/${randomYear - 1}`,
             lastReportedEvent: `0${Math.floor(Math.random() * 9) + 1}/0${Math.floor(Math.random() * 9) + 1}/${randomYear}`,
-            location: randomLocation,
-            hasAccidents: Math.random() > 0.6,
-            hasRecalls: Math.random() > 0.7,
-            isCleanTitle: randomStatus === 'Limpo',
-            reportTimestamp: new Date().toLocaleString('es-ES')
+            reportId: 'REP_' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+            reportTimestamp: new Date().toLocaleString('es-ES'),
+            summary: getSummaryBasedOnStatus(hasAccidents, hasRecalls, isCleanTitle)
         };
     }
     
+    function getSummaryBasedOnStatus(hasAccidents, hasRecalls, isCleanTitle) {
+        if (isCleanTitle && !hasAccidents && !hasRecalls) {
+            return '✅ Verificación exitosa - Vehículo en óptimas condiciones';
+        } else if (hasAccidents) {
+            return '⚠️ Verificación con observaciones - Incidentes reportados';
+        } else if (hasRecalls) {
+            return '⚠️ Verificación con observaciones - Recalls pendientes';
+        } else {
+            return '✅ Verificación exitosa - Documentación completa';
+        }
+    }
+    
     // ============================================
-    // 5. MOSTRAR EL RESULTADO DE LA BÚSQUEDA EN PANTALLA
+    // 7. MOSTRAR EL RESULTADO DE LA BÚSQUEDA EN PANTALLA
     // ============================================
-    function displaySearchResult(report) {
+    function displaySearchResult(report, isDemo = false) {
         // Crear o localizar el contenedor para los resultados
         let resultContainer = document.getElementById('searchResultContainer');
         
@@ -167,19 +313,32 @@ document.addEventListener('DOMContentLoaded', function() {
         const statusIcon = report.isCleanTitle ? 'fa-check-circle' : 'fa-exclamation-triangle';
         const statusText = report.isCleanTitle ? 'Título Limpio' : 'Verificar Detalles';
         
+        // Demo badge si es modo demostración
+        const demoBadge = isDemo ? 
+            '<span class="demo-badge"><i class="fas fa-flask"></i> Modo Demostración</span>' : 
+            '';
+        
         // Generar el HTML del resultado
         resultContainer.innerHTML = `
             <div class="result-card">
                 <div class="result-header">
                     <h3><i class="fas fa-file-contract"></i> Informe de Verificación</h3>
-                    <span class="result-badge ${statusClass}"><i class="fas ${statusIcon}"></i> ${statusText}</span>
+                    <div>
+                        <span class="result-badge ${statusClass}">
+                            <i class="fas ${statusIcon}"></i> ${statusText}
+                        </span>
+                        ${demoBadge}
+                    </div>
                 </div>
                 
                 <div class="result-body">
                     <div class="result-section">
                         <h4><i class="fas fa-fingerprint"></i> NUM Consultado</h4>
                         <div class="result-num-display">${report.num}</div>
-                        <p class="result-meta">Consulta realizada: ${report.reportTimestamp}</p>
+                        <p class="result-meta">
+                            <i class="fas fa-clock"></i> Consulta realizada: ${report.reportTimestamp}
+                            ${isDemo ? '<br><i class="fas fa-info-circle"></i> Este es un informe de demostración' : ''}
+                        </p>
                     </div>
                     
                     <div class="result-grid">
@@ -212,22 +371,38 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <i class="fas ${report.hasRecalls ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i>
                                 <span>${report.hasRecalls ? 'Recalls activos pendientes' : 'Sin recalls activos'}</span>
                             </div>
+                            <div class="event-item ${report.isCleanTitle ? 'event-positive' : 'event-warning'}">
+                                <i class="fas ${report.isCleanTitle ? 'fa-file-contract' : 'fa-file-exclamation'}"></i>
+                                <span>${report.isCleanTitle ? 'Título vehicular limpio' : 'Revisar titularidad'}</span>
+                            </div>
                         </div>
+                    </div>
+                    
+                    <div class="result-actions">
+                        ${isDemo ? 
+                            `<button class="btn btn-primary" onclick="window.location.href='register.html'">
+                                <i class="fas fa-user-plus"></i> Regístrate para guardar informes
+                            </button>` :
+                            `<button class="btn btn-primary" id="saveReportBtn">
+                                <i class="fas fa-download"></i> Guardar Informe (PDF)
+                            </button>
+                            <button class="btn btn-login" id="shareReportBtn">
+                                <i class="fas fa-share-alt"></i> Compartir
+                            </button>`
+                        }
+                        <button class="btn" id="newSearchBtn">
+                            <i class="fas fa-search"></i> Nueva Búsqueda
+                        </button>
                     </div>
                     
                     <div class="result-disclaimer">
                         <i class="fas fa-info-circle"></i>
-                        <strong>Nota importante:</strong> Este es un informe de demostración generado automáticamente. Para un informe oficial verificado, contáctenos.
+                        <div>
+                            <strong>Nota importante:</strong> Este es un informe ${isDemo ? 'de demostración' : 'generado'} con fines ilustrativos. 
+                            Para un informe oficial verificado, contáctenos. 
+                            ${isDemo ? 'Regístrate para acceder a informes completos y guardar tu historial.' : ''}
+                        </div>
                     </div>
-                </div>
-                
-                <div class="result-footer">
-                    <button class="btn btn-primary" id="saveReportBtn">
-                        <i class="fas fa-download"></i> Guardar Informe (PDF)
-                    </button>
-                    <button class="btn btn-login" id="newSearchBtn">
-                        <i class="fas fa-search"></i> Nueva Búsqueda
-                    </button>
                 </div>
             </div>
         `;
@@ -244,17 +419,23 @@ document.addEventListener('DOMContentLoaded', function() {
             numInput.focus();
         });
         
-        // Añadir funcionalidad al botón "Guardar Informe" (simulado)
-        document.getElementById('saveReportBtn').addEventListener('click', function() {
-            showNotification('La función de descarga de PDF estará disponible próximamente.', 'info');
-        });
+        // Añadir funcionalidad a los otros botones si no es demo
+        if (!isDemo) {
+            document.getElementById('saveReportBtn').addEventListener('click', function() {
+                showNotification('La función de descarga de PDF estará disponible próximamente.', 'info');
+            });
+            
+            document.getElementById('shareReportBtn').addEventListener('click', function() {
+                showNotification('Función de compartir en desarrollo.', 'info');
+            });
+        }
         
         // Añadir estilos específicos para el resultado si no están ya en el CSS
         addResultStyles();
     }
     
     // ============================================
-    // 6. SISTEMA DE NOTIFICACIONES (Toast Messages)
+    // 8. SISTEMA DE NOTIFICACIONES (Toast Messages)
     // ============================================
     function showNotification(message, type = 'info') {
         // Crear el elemento de notificación
@@ -289,22 +470,21 @@ document.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => notification.remove(), 300);
         });
         
-        // Auto-eliminar después de 5 segundos (solo para éxito/info)
-        if (type !== 'error') {
-            setTimeout(() => {
-                if (notification.parentNode) {
-                    notification.classList.remove('show');
-                    setTimeout(() => notification.remove(), 300);
-                }
-            }, 5000);
-        }
+        // Auto-eliminar después de segundos
+        const duration = type === 'error' ? 7000 : 5000;
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }
+        }, duration);
         
         // Añadir estilos para notificaciones si no están ya en el CSS
         addNotificationStyles();
     }
     
     // ============================================
-    // 7. AÑADIR ESTILOS DINÁMICOS PARA COMPONENTES NUEVOS
+    // 9. AÑADIR ESTILOS DINÁMICOS PARA COMPONENTES NUEVOS
     // ============================================
     function addResultStyles() {
         // Solo añadir estilos si no existen ya
@@ -340,6 +520,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
+                flex-wrap: wrap;
+                gap: 15px;
             }
             
             .result-header h3 {
@@ -360,6 +542,23 @@ document.addEventListener('DOMContentLoaded', function() {
                 font-size: 0.85rem;
                 display: inline-flex;
                 align-items: center;
+                margin-left: 10px;
+            }
+            
+            .demo-badge {
+                padding: 6px 12px;
+                border-radius: 20px;
+                font-weight: 600;
+                font-size: 0.8rem;
+                background: #f59e0b;
+                color: white;
+                display: inline-flex;
+                align-items: center;
+                margin-left: 10px;
+            }
+            
+            .demo-badge i {
+                margin-right: 5px;
             }
             
             .status-clean {
@@ -412,6 +611,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 color: #64748b;
                 font-size: 0.9rem;
                 text-align: center;
+                line-height: 1.5;
+            }
+            
+            .result-meta i {
+                margin-right: 5px;
             }
             
             .result-grid {
@@ -459,6 +663,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 display: flex;
                 align-items: center;
                 font-weight: 500;
+                flex: 1;
+                min-width: 200px;
             }
             
             .event-positive {
@@ -481,6 +687,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 font-size: 1.1rem;
             }
             
+            .result-actions {
+                display: flex;
+                gap: 15px;
+                margin: 25px 0;
+                flex-wrap: wrap;
+            }
+            
+            .result-actions .btn {
+                flex: 1;
+                min-width: 150px;
+            }
+            
             .result-disclaimer {
                 background-color: #e0f2fe;
                 border-left: 4px solid #0ea5e9;
@@ -490,19 +708,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 color: #0369a1;
                 display: flex;
                 align-items: flex-start;
+                gap: 10px;
             }
             
             .result-disclaimer i {
-                margin-right: 10px;
                 margin-top: 2px;
+                flex-shrink: 0;
             }
             
-            .result-footer {
-                padding: 20px 25px;
-                background: #f8fafc;
-                border-top: 1px solid #e2e8f0;
-                display: flex;
-                gap: 15px;
+            .result-disclaimer div {
+                flex: 1;
             }
             
             /* Ajustes responsivos para los resultados */
@@ -511,12 +726,23 @@ document.addEventListener('DOMContentLoaded', function() {
                     grid-template-columns: 1fr;
                 }
                 
-                .result-footer {
+                .result-actions {
                     flex-direction: column;
                 }
                 
-                .result-footer .btn {
+                .result-actions .btn {
                     width: 100%;
+                }
+                
+                .result-header {
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 10px;
+                }
+                
+                .result-badge, .demo-badge {
+                    margin-left: 0;
+                    margin-top: 5px;
                 }
             }
         `;
@@ -639,26 +865,54 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // ============================================
-    // 8. INICIALIZACIÓN ADICIONAL AL CARGAR LA PÁGINA
+    // 10. INICIALIZACIÓN ADICIONAL
     // ============================================
     
-    // Establecer el año actual en el footer
+    // Establecer el año actual en el footer (si existe)
     const yearSpan = document.getElementById('currentYear');
     if (yearSpan) {
         yearSpan.textContent = new Date().getFullYear();
     }
-    
-    // Mensaje de bienvenida en consola (para desarrolladores)
-    console.log(
-        '%c🔍 Checking-info - Sistema de Verificación %c\nBienvenido al entorno de desarrollo.\nLa aplicación se ha inicializado correctamente.',
-        'background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 8px 15px; border-radius: 4px; font-weight: bold;',
-        'color: #475569;'
-    );
     
     // Enfoque automático en el campo NUM para mejor experiencia de usuario
     setTimeout(() => {
         if (numInput && !numInput.value) {
             numInput.focus();
         }
-    }, 500);
+    }, 1000);
+    
+    // Mensaje de inicialización en consola
+    console.log(
+        '%c🔍 Checking-info - Sistema de Búsqueda %c\nSistema inicializado correctamente.\nListo para consultas de NUM.',
+        'background: linear-gradient(135deg, #2563eb, #1e40af); color: white; padding: 8px 15px; border-radius: 4px; font-weight: bold;',
+        'color: #475569;'
+    );
 });
+
+// Función global para limpiar búsqueda (usada por otros scripts)
+function clearSearch() {
+    const numInput = document.getElementById('numInput');
+    const charCount = document.getElementById('charCount');
+    const resultContainer = document.getElementById('searchResultContainer');
+    
+    if (numInput) numInput.value = '';
+    if (charCount) {
+        charCount.textContent = '0';
+        charCount.style.color = '#2563eb';
+    }
+    if (resultContainer) resultContainer.remove();
+    
+    const inputElement = document.getElementById('numInput');
+    if (inputElement) inputElement.focus();
+}
+
+// Función global para mostrar notificación
+function showGlobalNotification(message, type = 'info') {
+    // Reutilizar la función showNotification si está disponible en el scope
+    if (typeof showNotification === 'function') {
+        showNotification(message, type);
+    } else {
+        // Fallback simple
+        alert(`${type.toUpperCase()}: ${message}`);
+    }
+}
