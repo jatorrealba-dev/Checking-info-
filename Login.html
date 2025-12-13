@@ -325,79 +325,106 @@
 
     <!-- Scripts -->
     <script>
-        // Año actual en footer
-        document.getElementById('currentYear').textContent = new Date().getFullYear();
-        
-        // Mostrar/ocultar contraseña
-        document.getElementById('togglePassword').addEventListener('click', function() {
-            const passwordInput = document.getElementById('password');
-            const icon = this.querySelector('i');
+        // Verificar si ya está logueado
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('checkingInfoUser') || 'null');
             
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                icon.classList.remove('fa-eye');
-                icon.classList.add('fa-eye-slash');
-            } else {
-                passwordInput.type = 'password';
-                icon.classList.remove('fa-eye-slash');
-                icon.classList.add('fa-eye');
-            }
-        });
-        
-        // Manejo del formulario de login
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-            const alertDiv = document.getElementById('alertMessage');
-            
-            // Validaciones básicas
-            if (!email || !password) {
-                showAlert('Por favor, completa todos los campos.', 'error');
+            // Si ya está logueado, redirigir al dashboard
+            if (currentUser && currentUser.isLoggedIn) {
+                window.location.href = 'dashboard.html';
                 return;
             }
             
-            if (!isValidEmail(email)) {
-                showAlert('Por favor, ingresa un correo electrónico válido.', 'error');
-                return;
-            }
+            // Año actual en footer
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
             
-            // Aquí iría la lógica real de autenticación
-            // Por ahora simulamos un login exitoso
+            // Mostrar/ocultar contraseña
+            document.getElementById('togglePassword').addEventListener('click', function() {
+                const passwordInput = document.getElementById('password');
+                const icon = this.querySelector('i');
+                
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
             
-            // Mostrar estado de carga
-            const submitBtn = this.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
-            submitBtn.disabled = true;
-            
-            // Simular petición al servidor
-            setTimeout(() => {
-                // En una implementación real, aquí verificarías con el backend
-                // Por ahora guardamos en localStorage
-                const userData = {
-                    email: email,
-                    name: email.split('@')[0],
-                    isLoggedIn: true,
-                    loginTime: new Date().toISOString()
-                };
+            // Manejo del formulario de login
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
                 
-                localStorage.setItem('checkingInfoUser', JSON.stringify(userData));
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                const alertDiv = document.getElementById('alertMessage');
                 
-                showAlert('¡Inicio de sesión exitoso! Redirigiendo...', 'success');
+                // Validaciones básicas
+                if (!email || !password) {
+                    showAlert('Por favor, completa todos los campos.', 'error');
+                    return;
+                }
                 
-                // Redirigir al dashboard después de 1.5 segundos
+                if (!isValidEmail(email)) {
+                    showAlert('Por favor, ingresa un correo electrónico válido.', 'error');
+                    return;
+                }
+                
+                // Mostrar estado de carga
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+                submitBtn.disabled = true;
+                
+                // Simular petición al servidor (1.5 segundos)
                 setTimeout(() => {
-                    window.location.href = 'dashboard.html';
+                    // Verificar en la "base de datos" de usuarios
+                    const allUsers = JSON.parse(localStorage.getItem('checkingInfoUsers') || '[]');
+                    const user = allUsers.find(u => u.email === email);
+                    
+                    if (!user) {
+                        showAlert('Usuario no encontrado. Por favor, regístrate primero.', 'error');
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        return;
+                    }
+                    
+                    // En una aplicación real, aquí verificarías la contraseña hasheada
+                    // Por ahora, cualquier contraseña funciona si el usuario existe
+                    
+                    // Actualizar usuario activo
+                    const userData = {
+                        ...user,
+                        isLoggedIn: true,
+                        loginTime: new Date().toISOString()
+                    };
+                    
+                    localStorage.setItem('checkingInfoUser', JSON.stringify(userData));
+                    
+                    showAlert('¡Inicio de sesión exitoso! Redirigiendo...', 'success');
+                    
+                    // Redirigir al dashboard después de 1.5 segundos
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                    
                 }, 1500);
-                
-            }, 1500);
+            });
+            
+            // Botones de login social (simulados)
+            document.querySelectorAll('.social-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showAlert('Esta funcionalidad estará disponible próximamente.', 'info');
+                });
+            });
         });
         
         function showAlert(message, type) {
             const alertDiv = document.getElementById('alertMessage');
-            alertDiv.textContent = message;
+            alertDiv.innerHTML = message;
             alertDiv.className = `alert alert-${type}`;
             alertDiv.style.display = 'block';
             
@@ -411,13 +438,6 @@
             const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             return re.test(email);
         }
-        
-        // Botones de login social (simulados)
-        document.querySelectorAll('.social-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                showAlert('Esta funcionalidad estará disponible próximamente.', 'error');
-            });
-        });
     </script>
 </body>
 </html>
