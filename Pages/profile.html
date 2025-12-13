@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checking-info | Mi Perfil</title>
+    
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i class="fas fa-search-check"></i>
+                    <span class="logo-text">Checking-<strong>info</strong></span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="../index.html"><i class="fas fa-home"></i> Inicio</a></li>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Cómo funciona</a></li>
+                    <li><a href="#"><i class="fas fa-crown"></i> Planes</a></li>
+                    <li><a href="#"><i class="fas fa-phone-alt"></i> Contacto</a></li>
+                </ul>
+                <div id="auth-buttons" class="auth-buttons">
+                    <a href="login.html" class="btn btn-login">Iniciar Sesión</a>
+                    <a href="register.html" class="btn btn-primary">Registrarse</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">JD</div>
+                    <div class="user-info">
+                        <h3 id="userGreeting">Hola, Usuario</h3> 
+                        <p id="userEmail">email@ejemplo.com</p>
+                        <p><span id="planType" class="status-badge"></span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Resumen</a></li>
+                <li class="menu-item"><a href="profile.html" class="active"><i class="fas fa-user-cog"></i> Perfil</a></li>
+                <li class="menu-item"><a href="#"><i class="fas fa-crown"></i> Suscripción</a></li>
+                <li class="menu-item"><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
+            </ul>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="profile-card">
+                <h1 class="page-title"><i class="fas fa-user-cog"></i> Configuración de Perfil</h1>
+                <p class="page-subtitle">Actualiza tus datos personales y gestiona tu cuenta.</p>
+                
+                <div class="profile-grid">
+                    
+                    <div class="profile-section">
+                        <h3>Datos Personales</h3>
+                        <form id="profileForm" class="form-horizontal">
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="firstName">Nombre</label>
+                                    <input type="text" id="firstName" name="firstName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lastName">Apellido</label>
+                                    <input type="text" id="lastName" name="lastName" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email">Correo Electrónico (No modificable)</label>
+                                <input type="email" id="email" name="email" disabled>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="phone">Teléfono</label>
+                                <input type="tel" id="phone" name="phone" placeholder="+1 (555) 123-4567">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="userType">Tipo de Usuario</label>
+                                <select id="userType" name="userType">
+                                    <option value="individual">Individual (uso personal)</option>
+                                    <option value="dealer">Concesionario</option>
+                                    <option value="mechanic">Taller Mecánico</option>
+                                    <option value="insurance">Compañía de Seguros</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                                <i class="fas fa-save"></i> Guardar Cambios
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="profile-section">
+                        <h3>Plan y Créditos</h3>
+                        <div class="info-box">
+                            <p class="info-label">Plan Actual:</p>
+                            <div class="info-value" id="currentPlanDisplay"></div>
+                        </div>
+                        <div class="info-box">
+                            <p class="info-label">Créditos Restantes:</p>
+                            <div class="info-value" id="creditsRemaining">0</div>
+                        </div>
+                        
+                        <a href="#" class="btn btn-secondary btn-block mt-20">
+                            <i class="fas fa-crown"></i> Gestionar Suscripción
+                        </a>
+                        <a href="#" class="btn btn-success btn-block">
+                            <i class="fas fa-plus-circle"></i> Comprar Créditos
+                        </a>
+                        
+                        <h3 class="mt-40">Seguridad</h3>
+                        <a href="#" class="btn btn-login btn-block">
+                            <i class="fas fa-key"></i> Cambiar Contraseña
+                        </a>
+                        <button class="btn btn-danger btn-block" id="deleteAccountBtn">
+                            <i class="fas fa-user-times"></i> Eliminar Cuenta
+                        </button>
+                    </div>
+                    
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; <span id="currentYear"></span> Checking-info. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/profile.js"></script> </body>
+</html>
