@@ -1,6 +1,6 @@
 // ==========================================================================
 // auth.js - Sistema Centralizado de Autenticación para Checking-info
-// (Debe ser importado en todas las páginas, preferiblemente en el <head>)
+// (Debe ser importado en todas las páginas)
 // ==========================================================================
 
 // Constantes de la aplicación
@@ -36,6 +36,14 @@ class AuthService {
         }
     }
     
+    // Devuelve el objeto de datos del usuario activo (la sesión)
+    getUserData() {
+        if (!this.currentUser) {
+            this.loadCurrentUser();
+        }
+        return this.currentUser;
+    }
+    
     // Verificar si la sesión sigue válida
     checkSession() {
         if (!this.currentUser || !this.currentUser.isLoggedIn) {
@@ -62,15 +70,6 @@ class AuthService {
         return this.checkSession();
     }
     
-    // Obtener usuario actual
-    getCurrentUser() {
-        // Asegurarse de cargar el estado más reciente de la sesión si es necesario
-        if (!this.currentUser) {
-            this.loadCurrentUser();
-        }
-        return this.currentUser;
-    }
-    
     // Iniciar sesión
     async login(email, password) {
         try {
@@ -81,6 +80,11 @@ class AuthService {
             
             if (!user) {
                 throw new Error('Credenciales inválidas'); // Mensaje genérico para seguridad
+            }
+            
+            // Simulación de verificación de contraseña
+            if (user.password !== password) {
+                 throw new Error('Credenciales inválidas');
             }
             
             // Actualizar datos de sesión
@@ -140,13 +144,16 @@ class AuthService {
                 lastName: userData.lastName || '',
                 fullName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim(),
                 email: userData.email,
+                password: userData.password, // Almacenamiento plano SOLO para simulación local
                 phone: userData.phone || '',
                 userType: userData.userType || 'individual',
                 plan: userData.plan || 'free',
                 registrationDate: new Date().toISOString(),
-                searchHistory: [],
-                newsletter: userData.newsletter !== false,
-                credits: userData.plan === 'pro' ? AUTH_CONFIG.PRO_PLAN_CREDITS : AUTH_CONFIG.FREE_PLAN_CREDITS
+                // Inicialización de historial y créditos
+                history: [], 
+                lastReport: null,
+                credits: userData.plan === 'pro' ? AUTH_CONFIG.PRO_PLAN_CREDITS : AUTH_CONFIG.FREE_PLAN_CREDITS,
+                isLoggedIn: false // Se loguea después
             };
             
             // Guardar en "base de datos"
@@ -179,7 +186,6 @@ class AuthService {
         localStorage.removeItem('checkingInfoUser');
         this.currentUser = null;
         
-        // Si la autenticación fue exitosa, actualizar la interfaz a los botones de login
         updateAuthUI();
         
         return {
@@ -189,14 +195,13 @@ class AuthService {
     }
     
     // Actualizar perfil de usuario
-    async updateProfile(updatedData) {
+    updateProfile(updatedData) {
         try {
             if (!this.isAuthenticated()) {
                 throw new Error('Usuario no autenticado');
             }
             
-            await this.simulateNetworkDelay();
-            
+            // 1. Encontrar y actualizar en el arreglo principal (Base de datos)
             const allUsers = JSON.parse(localStorage.getItem('checkingInfoUsers') || '[]');
             const userIndex = allUsers.findIndex(u => u.email === this.currentUser.email);
             
@@ -206,13 +211,15 @@ class AuthService {
             
             const userToUpdate = allUsers[userIndex];
             
-            const allowedFields = ['firstName', 'lastName', 'phone', 'userType', 'newsletter'];
+            // Campos permitidos para actualizar (excepto email/password/id)
+            const allowedFields = ['firstName', 'lastName', 'phone', 'userType', 'plan', 'credits', 'history', 'lastReport'];
             allowedFields.forEach(field => {
                 if (updatedData[field] !== undefined) {
                     userToUpdate[field] = updatedData[field];
                 }
             });
             
+            // Recalcular FullName
             if (updatedData.firstName !== undefined || updatedData.lastName !== undefined) {
                 userToUpdate.fullName = `${userToUpdate.firstName} ${userToUpdate.lastName}`.trim();
             }
@@ -220,11 +227,11 @@ class AuthService {
             allUsers[userIndex] = userToUpdate;
             localStorage.setItem('checkingInfoUsers', JSON.stringify(allUsers));
             
-            // Actualizar usuario actual
-            Object.assign(this.currentUser, userToUpdate);
+            // 2. Actualizar la sesión activa (currentUser)
+            // Conservar el estado de login y loginTime, pero actualizar los datos del usuario
+            Object.assign(this.currentUser, userToUpdate); 
             localStorage.setItem('checkingInfoUser', JSON.stringify(this.currentUser));
             
-            // Actualizar interfaz con nuevos datos
             updateAuthUI(); 
             
             return {
@@ -241,7 +248,67 @@ class AuthService {
         }
     }
     
-    // Métodos auxiliares
+    // --- NUEVOS MÉTODOS DE FICHA VEHICULAR ---
+
+    // Simula una consulta VIN/NUM y devuelve datos simulados.
+    simulateVinSearch(vin) {
+        // En una aplicación real, aquí se llamaría a la API externa.
+        
+        // Datos simulados para cualquier VIN de 17 caracteres
+        const mockData = {
+            vin: vin,
+            marca: 'Toyota',
+            modelo: 'Corolla',
+            anio: 2018,
+            placa: 'ABC-123',
+            color: 'Gris Plata',
+            kilometraje: 75200,
+            tipo_combustible: 'Gasolina',
+            propietarios_previos: 2,
+            incidentes: Math.random() < 0.3 ? 'Ninguno' : 'Reporte de siniestro menor',
+            multas_pendientes: Math.random() < 0.1 ? 'Sí' : 'No',
+            fecha_consulta: new Date().toLocaleDateString('es-ES')
+        };
+
+        // 1. Obtener la sesión activa
+        let userData = this.getUserData();
+
+        if (!userData) {
+            return { success: false, message: 'Usuario no autenticado.' };
+        }
+
+        // 2. Agregar al historial del usuario
+        if (!userData.history) {
+            userData.history = [];
+        }
+        
+        // Agregamos la consulta al inicio del historial
+        userData.history.unshift({
+            vin: vin,
+            date: mockData.fecha_consulta,
+            result: mockData.incidentes // o un resumen del resultado
+        });
+
+        // Limitamos el historial a las últimas 10 consultas para no saturar localStorage
+        userData.history = userData.history.slice(0, 10);
+        
+        // 3. Guardar la ficha simulada temporalmente en la sesión
+        userData.lastReport = mockData;
+
+        // 4. Actualizar localStorage (usa updateProfile para sincronizar)
+        this.updateProfile(userData); 
+        
+        return { success: true, data: mockData };
+    }
+    
+    // Obtiene el último informe consultado por el usuario
+    getLastReport() {
+        const userData = this.getUserData();
+        return userData ? userData.lastReport : null;
+    }
+    
+    // --- MÉTODOS AUXILIARES ---
+    
     simulateNetworkDelay(delay = 1500) {
         return new Promise(resolve => setTimeout(resolve, delay));
     }
@@ -252,7 +319,6 @@ class AuthService {
     }
     
     checkPasswordStrength(password) {
-        // ... (Tu función de fortaleza de contraseña sin cambios) ...
         let strength = 0;
         let feedback = [];
         
@@ -301,7 +367,8 @@ class AuthService {
 const authService = new AuthService();
 
 // Exportar para uso global (en navegador)
-window.AuthService = authService;
+window.authService = authService;
+window.AuthService = AuthService;
 
 
 // ==========================================================================
@@ -331,8 +398,8 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     } 
     
-    // Si estamos en dashboard y NO estamos autenticados, redirigir al login
-    if (!isAuthenticated && currentPage.includes('dashboard.html')) {
+    // Si estamos en dashboard/profile y NO estamos autenticados, redirigir al login
+    if (!isAuthenticated && (currentPage.includes('dashboard.html') || currentPage.includes('profile.html'))) {
         window.location.href = baseUrl + '/pages/login.html';
         return;
     }
@@ -343,7 +410,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Función para actualizar UI basada en autenticación (centralizada)
 function updateAuthUI() {
-    const user = authService.getCurrentUser();
+    const user = authService.getUserData();
     const authButtons = document.getElementById('auth-buttons') || document.getElementById('authButtons');
     const baseUrl = getBaseUrl();
 
@@ -371,10 +438,9 @@ function updateAuthUI() {
             </div>
         `;
         
-        // Configurar eventos
         setupAuthUIEvents(baseUrl);
     } else {
-        // Usuario NO logueado: mostrar botones de login/registro (re-renderiza los botones por defecto)
+        // Usuario NO logueado: mostrar botones de login/registro
         authButtons.innerHTML = `
             <a href="${baseUrl}/pages/login.html" class="btn btn-login">Iniciar Sesión</a>
             <a href="${baseUrl}/pages/register.html" class="btn btn-primary">Registrarse</a>
@@ -394,9 +460,8 @@ function setupAuthUIEvents(baseUrl) {
     const userMenuBtn = document.getElementById('userMenuBtn');
     if (userMenuBtn) {
         userMenuBtn.addEventListener('click', function(e) {
-            e.stopPropagation(); // Evita que el evento burbujee y cierre inmediatamente
+            e.stopPropagation(); 
             const dropdown = document.getElementById('userDropdown');
-            // Toggle de la clase 'show' para manejar la visibilidad con CSS
             dropdown.classList.toggle('show');
         });
     }
@@ -415,7 +480,6 @@ function setupAuthUIEvents(baseUrl) {
         logoutBtn.addEventListener('click', function(e) {
             e.preventDefault();
             authService.logout();
-            // Redirigir al index.html
             window.location.href = baseUrl + '/index.html';
         });
     }
@@ -424,14 +488,12 @@ function setupAuthUIEvents(baseUrl) {
     const newSearchBtn = document.getElementById('newSearchBtn');
     if (newSearchBtn) {
         newSearchBtn.addEventListener('click', function() {
-            // Redirigir al dashboard
             window.location.href = baseUrl + '/pages/dashboard.html';
         });
     }
 }
 
-// Añadir estilos para elementos de autenticación (Se asume que esto irá en assets/css/auth.css)
-// Temporalmente inyectado aquí para autocompletar el script
+// Añadir estilos para elementos de autenticación (Necesarios para el dropdown)
 const authStyles = document.createElement('style');
 authStyles.textContent = `
     .user-dropdown { position: relative; display: inline-block; }
@@ -446,7 +508,7 @@ authStyles.textContent = `
         z-index: 1000;
         margin-top: 5px;
         border: 1px solid #e2e8f0;
-        display: none; /* Controlado por JS/clase 'show' */
+        display: none; 
     }
     .dropdown-menu.show { display: block; }
     .dropdown-menu a { display: block; padding: 10px 15px; color: #475569; text-decoration: none; font-size: 0.9rem; border-bottom: 1px solid #f1f5f9; }
@@ -454,7 +516,6 @@ authStyles.textContent = `
     .dropdown-menu a i { width: 20px; margin-right: 8px; }
     .dropdown-divider { height: 1px; background: #e2e8f0; margin: 5px 0; }
     .auth-buttons { display: flex; align-items: center; gap: 10px; }
-    .btn-login { /* Asegurar que el botón del menú se vea como btn-login */ } 
 `;
 document.head.appendChild(authStyles);
 
