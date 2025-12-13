@@ -1,0 +1,322 @@
+/* ==========================================================================
+   assets/css/auth.css - Estilos Específicos para Páginas de Autenticación
+   ========================================================================== */
+
+/* ----------------------------------
+   Contenedor Principal y Tarjeta
+   ---------------------------------- */
+
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    background-color: #f1f5f9; /* Color de fondo ligero */
+}
+
+.auth-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 480px; /* Ancho máximo para formularios */
+    padding: 35px 40px;
+    box-sizing: border-box;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.auth-logo i {
+    color: var(--color-primary); /* Azul de Checking-info */
+    margin-right: 8px;
+}
+
+.auth-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 10px 0 5px 0;
+}
+
+.auth-subtitle {
+    font-size: 1rem;
+    color: #64748b;
+}
+
+/* ----------------------------------
+   Formulario y Campos
+   ---------------------------------- */
+
+.auth-form .form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.auth-form label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.auth-form input[type="email"],
+.auth-form input[type="password"],
+.auth-form input[type="text"],
+.auth-form input[type="tel"],
+.auth-form select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+}
+
+.form-row .form-group {
+    flex: 1;
+}
+
+/* Toggle de Contraseña */
+.password-toggle {
+    position: relative;
+}
+
+.password-toggle .toggle-icon {
+    position: absolute;
+    right: 15px;
+    top: 38px; /* Ajuste para centrar en el input */
+    transform: translateY(50%);
+    cursor: pointer;
+    color: #94a3b8;
+    transition: color 0.2s;
+}
+
+.password-toggle .toggle-icon:hover {
+    color: #334155;
+}
+
+/* ----------------------------------
+   Botones de Autenticación
+   ---------------------------------- */
+
+.btn-large.btn-block {
+    padding: 15px 20px;
+    font-size: 1.1rem;
+    margin-top: 15px;
+}
+
+/* Divisor de Social Login */
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 30px 0 20px 0;
+    color: #94a3b8;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.divider:not(:empty)::before {
+    margin-right: .5em;
+}
+
+.divider:not(:empty)::after {
+    margin-left: .5em;
+}
+
+/* Botones de Social Login */
+.social-login {
+    display: flex;
+    gap: 15px;
+}
+
+.social-btn {
+    flex: 1;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #1e293b;
+    padding: 12px 10px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.social-btn i {
+    margin-right: 8px;
+}
+
+.social-btn:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+/* ----------------------------------
+   Fortaleza de Contraseña (Registro)
+   ---------------------------------- */
+
+.password-strength {
+    margin-top: 10px;
+}
+
+.password-strength #strengthText {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.strength-bar {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 5px;
+}
+
+.strength-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.3s ease-in-out, background-color 0.3s;
+}
+
+#passwordFeedback {
+    min-height: 40px; /* Evita que el layout salte */
+}
+
+/* ----------------------------------
+   Selección de Plan (Registro)
+   ---------------------------------- */
+
+.plan-selection {
+    margin-bottom: 25px;
+    padding: 15px;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.plan-title {
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.plan-options {
+    display: flex;
+    gap: 15px;
+}
+
+.plan-option {
+    flex: 1;
+    padding: 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.plan-option:hover {
+    border-color: #cbd5e1;
+}
+
+.plan-option.selected {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-light); /* Color más claro del primario */
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.plan-name {
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 5px;
+}
+
+.plan-price {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 5px;
+}
+
+.plan-desc {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.plan-option.selected .plan-price {
+    color: var(--color-primary);
+}
+
+
+/* ----------------------------------
+   Términos y Footer
+   ---------------------------------- */
+
+.terms-checkbox {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.terms-checkbox input {
+    margin-right: 10px;
+    margin-top: 4px; /* Alineación visual */
+}
+
+.terms-checkbox label {
+    font-weight: 400;
+    color: #475569;
+    font-size: 0.9rem;
+}
+
+.terms-checkbox label a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 0.95rem;
+    color: #64748b;
+}
+
+.auth-footer a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
