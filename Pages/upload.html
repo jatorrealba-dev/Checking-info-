@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checking-info | Carga de Fichas</title>
+    
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/upload.css"> <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i class="fas fa-search-check"></i>
+                    <span class="logo-text">Checking-<strong>info</strong></span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="../index.html"><i class="fas fa-home"></i> Inicio</a></li>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Cómo funciona</a></li>
+                    <li><a href="#"><i class="fas fa-crown"></i> Planes</a></li>
+                    <li><a href="#"><i class="fas fa-phone-alt"></i> Contacto</a></li>
+                </ul>
+                <div id="auth-buttons" class="auth-buttons">
+                    <a href="login.html" class="btn btn-login">Iniciar Sesión</a>
+                    <a href="register.html" class="btn btn-primary">Registrarse</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">JD</div>
+                    <div class="user-info">
+                        <h3 id="userGreeting">Hola, Usuario</h3> 
+                        <p id="userEmail">email@ejemplo.com</p>
+                        <p><span id="planType" class="status-badge"></span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-item"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Resumen</a></li>
+                <li class="menu-item"><a href="profile.html"><i class="fas fa-user-cog"></i> Perfil</a></li>
+                <li class="menu-item"><a href="upload.html" class="active"><i class="fas fa-cloud-upload-alt"></i> Cargar Fichas</a></li>
+                <li class="menu-item"><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
+            </ul>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="upload-card">
+                <h1 class="page-title"><i class="fas fa-cloud-upload-alt"></i> Carga y Gestión de Fichas</h1>
+                <p class="page-subtitle">Utilice esta sección para añadir o actualizar la información de un vehículo en nuestra base de datos.</p>
+                
+                <div class="tabs-container">
+                    <div class="tabs">
+                        <button class="tab-button active" data-tab="individual">Carga Individual</button>
+                        <button class="tab-button" data-tab="massive">Carga Masiva (API)</button>
+                    </div>
+
+                    <div id="individual" class="tab-content active">
+                        <form id="vehicleForm">
+                            <h3>Información Básica del Vehículo</h3>
+                            <p class="form-instruction">Ingrese el NUM (VIN) y haga clic en 'Buscar' para cargar los datos existentes o empezar una ficha nueva.</p>
+                            
+                            <div class="form-row search-row">
+                                <div class="form-group vin-group">
+                                    <label for="vin">NUM/VIN (17 Caracteres)</label>
+                                    <input type="text" id="vin" name="vin" maxlength="17" required>
+                                </div>
+                                <button type="button" id="loadVehicleBtn" class="btn btn-secondary load-btn">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                            </div>
+
+                            <div id="vehicleDetails" class="vehicle-details-form">
+                                </div>
+                            
+                            <div id="formActions" style="display:none; margin-top: 30px;">
+                                <button type="submit" class="btn btn-primary" id="saveVehicleBtn">
+                                    <i class="fas fa-save"></i> Guardar Ficha
+                                </button>
+                                <button type="button" class="btn btn-danger" id="resetFormBtn">
+                                    <i class="fas fa-times-circle"></i> Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="massive" class="tab-content">
+                        <h3>Integración con API (Carga Masiva)</h3>
+                        <p>Esta sección simula la integración que permite a grandes clientes (Concesionarios) sincronizar su inventario automáticamente.</p>
+                        
+                        <div class="api-integration-info">
+                            <h4>Endpoint de Carga</h4>
+                            <code class="api-code">POST /api/v1/vehicle/upload</code>
+                            
+                            <h4>Requisitos y Documentación</h4>
+                            <p>Para habilitar la carga masiva, su cuenta debe estar en el **Plan Profesional**. Consulte la documentación técnica para la estructura del payload JSON.</p>
+                            
+                            <a href="#" class="btn btn-secondary mt-20"><i class="fas fa-file-code"></i> Ver Documentación de la API</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; <span id="currentYear"></span> Checking-info. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/upload.js"></script> </body>
+</html>
