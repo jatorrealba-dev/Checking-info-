@@ -1,0 +1,146 @@
+/* ==========================================================================
+   assets/css/profile.css - Estilos Específicos para la Página de Perfil
+   ========================================================================== */
+
+/* ----------------------------------
+   Contenedor Principal de la Tarjeta
+   ---------------------------------- */
+
+.profile-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    padding: 30px;
+    margin-top: 20px;
+}
+
+.page-title {
+    font-size: 1.8rem;
+    color: #1e293b;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.page-subtitle {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+/* ----------------------------------
+   Layout de la Cuadrícula (Grid)
+   ---------------------------------- */
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr; /* Una columna más ancha para datos, una más estrecha para planes */
+    gap: 40px;
+}
+
+@media (max-width: 992px) {
+    .profile-grid {
+        grid-template-columns: 1fr; /* Apilado en pantallas pequeñas */
+        gap: 30px;
+    }
+}
+
+.profile-section h3 {
+    font-size: 1.25rem;
+    color: var(--color-primary);
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+/* ----------------------------------
+   Estilos de Formulario
+   ---------------------------------- */
+
+.form-horizontal .form-group {
+    margin-bottom: 20px;
+}
+
+.form-horizontal label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.form-horizontal input[type="text"],
+.form-horizontal input[type="email"],
+.form-horizontal input[type="tel"],
+.form-horizontal select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.form-horizontal input:disabled {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+.form-row .form-group {
+    flex: 1;
+}
+
+/* ----------------------------------
+   Cajas de Información de Plan
+   ---------------------------------- */
+
+.info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-label {
+    font-size: 0.9rem;
+    color: #475569;
+    margin: 0;
+}
+
+.info-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+#currentPlanDisplay {
+    color: var(--color-secondary); /* Usa un color para destacar el plan */
+}
+
+/* ----------------------------------
+   Botones de Acción
+   ---------------------------------- */
+
+.mt-20 {
+    margin-top: 20px;
+}
+.mt-40 {
+    margin-top: 40px;
+}
+
+.btn-block {
+    width: 100%;
+    display: block;
+    text-align: center;
+    margin-bottom: 10px; /* Espacio entre botones */
+}
